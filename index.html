@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wolf Golf | Round Tracker</title>
+    <meta
+      name="description"
+      content="A modern score-tracking app for the 3-player Wolf golf format."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-hero">
+        <div class="hero-top">
+          <div class="brand">
+            <span class="brand-mark">WG</span>
+            <div>
+              <p class="brand-kicker">3-player Wolf</p>
+              <h1>Track the round live.</h1>
+            </div>
+          </div>
+          <button class="ghost-button" id="reset-round" type="button">Reset round</button>
+        </div>
+
+        <div class="hero-grid">
+          <section class="hero-copy">
+            <p class="hero-text">
+              Start a round, enter three names, and tap through each hole. The app
+              rotates the Wolf automatically and awards points with one clear rule:
+              solo wins get 3, team wins get 1 each.
+            </p>
+
+            <div class="hero-pill-row">
+              <span>Auto Wolf rotation</span>
+              <span>Fast winner entry</span>
+              <span>Live leaderboard</span>
+            </div>
+          </section>
+
+          <aside class="hero-visual" aria-hidden="true">
+            <div class="moon"></div>
+            <div class="wolf-shape">
+              <svg viewBox="0 0 320 360">
+                <path
+                  d="M91 296c28-8 55-28 73-57 14-22 17-42 16-59l28 17 14-28 24 16 14-24 22 40c7 12 12 30 3 49-11 24-38 34-64 38-27 4-58 1-84 8-12 3-23 8-34 16l-10-16c6-1 12-1 18 0zm61-205 35 31 45-26-15 46 32 16-37 8-20 48-22-35-57 27 19-53-28-22 35-11 13-29z"
+                  fill="currentColor"
+                />
+              </svg>
+            </div>
+            <div class="course-layer layer-one"></div>
+            <div class="course-layer layer-two"></div>
+            <div class="course-layer layer-three"></div>
+            <div class="pin"></div>
+          </aside>
+        </div>
+      </header>
+
+      <main class="dashboard">
+        <section class="panel setup-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Start Round</p>
+              <h2>Enter the three players.</h2>
+            </div>
+            <p class="helper-text">You can rename them any time before you start.</p>
+          </div>
+
+          <form id="setup-form" class="setup-form">
+            <label class="input-card">
+              <span>Player 1</span>
+              <input id="player-1" name="player-1" type="text" placeholder="Avery" required />
+            </label>
+            <label class="input-card">
+              <span>Player 2</span>
+              <input id="player-2" name="player-2" type="text" placeholder="Jordan" required />
+            </label>
+            <label class="input-card">
+              <span>Player 3</span>
+              <input id="player-3" name="player-3" type="text" placeholder="Mason" required />
+            </label>
+
+            <div class="setup-actions">
+              <button class="primary-button" type="submit">Start round</button>
+              <p class="helper-text">Wolf rotates every hole: 1, 2, 3, repeat.</p>
+            </div>
+            <p class="setup-note" id="setup-note" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="panel live-panel" id="live-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Live Hole</p>
+              <h2 id="hole-title">Waiting to start</h2>
+            </div>
+            <div class="status-chip" id="round-status">Round not started</div>
+          </div>
+
+          <div class="live-grid">
+            <article class="focus-card">
+              <div class="focus-top">
+                <div>
+                  <p class="focus-label">Current Wolf</p>
+                  <h3 id="current-wolf">Add players to begin</h3>
+                </div>
+                <div class="wolf-badge">Wolf</div>
+              </div>
+
+              <div class="matchup-card">
+                <p class="focus-label">Current matchup</p>
+                <p class="matchup-line" id="matchup-line">Start a round to build the first hole.</p>
+                <p class="helper-text" id="points-line">
+                  Solo winners get 3 points. Team winners get 1 each.
+                </p>
+              </div>
+
+              <div class="mode-switch" id="mode-switch">
+                <button class="mode-button active" data-mode="partner" type="button">
+                  Pick partner
+                </button>
+                <button class="mode-button" data-mode="solo" type="button">
+                  Go solo
+                </button>
+              </div>
+
+              <div class="partner-section" id="partner-section">
+                <p class="focus-label">Choose the Wolf's partner</p>
+                <div class="partner-grid" id="partner-grid"></div>
+              </div>
+            </article>
+
+            <article class="action-card">
+              <p class="focus-label">Who won the hole?</p>
+              <div class="winner-grid" id="winner-grid"></div>
+              <button class="primary-button full-width" id="save-hole" type="button">
+                Save hole result
+              </button>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel summary-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Leaderboard</p>
+              <h2>Running points</h2>
+            </div>
+            <p class="helper-text" id="holes-complete">0 of 18 holes complete</p>
+          </div>
+
+          <div class="leaderboard" id="leaderboard"></div>
+        </section>
+
+        <section class="panel history-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Hole History</p>
+              <h2>Every result, easy to check.</h2>
+            </div>
+          </div>
+
+          <div class="history-list" id="history-list">
+            <p class="empty-state">No holes saved yet. Start the round and record Hole 1.</p>
+          </div>
+        </section>
+
+        <section class="rule-strip" aria-label="Scoring rules">
+          <article>
+            <span>Solo win</span>
+            <strong>3 points</strong>
+          </article>
+          <article>
+            <span>Team win</span>
+            <strong>1 each</strong>
+          </article>
+          <article>
+            <span>Rotation</span>
+            <strong>Wolf every hole</strong>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
